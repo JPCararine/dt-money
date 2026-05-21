@@ -1,20 +1,33 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import "./global.css";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-export default function App() {
+import NavigationRoutes from "@/routes";
+import { AuthContextProvider } from "@/context/auth.context";
+import { SnackbarContextProvider } from "@/context/snackbar.context";
+import Snackbar from "@/components/Snackbar";
+import BottomSheetProvider from "@/context/bottomsheet.context";
+import TransactionContextProvider from "@/context/transaction.context";
+import { PropsWithChildren } from "react";
+
+function AppProviders({ children }: PropsWithChildren) {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SnackbarContextProvider>
+      <AuthContextProvider>
+        <TransactionContextProvider>
+          <BottomSheetProvider>{children}</BottomSheetProvider>
+        </TransactionContextProvider>
+      </AuthContextProvider>
+    </SnackbarContextProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AppProviders>
+        <NavigationRoutes />
+        <Snackbar />
+      </AppProviders>
+    </GestureHandlerRootView>
+  );
+}
